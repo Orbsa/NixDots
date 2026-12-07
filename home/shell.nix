@@ -51,6 +51,15 @@
       if not set -q SSH_AUTH_SOCK
         set -gx SSH_AUTH_SOCK (gpgconf --list-dirs agent-ssh-socket)
       end
+
+      # Ghostty advertises TERM=xterm-ghostty, but stock remote boxes have no
+      # terminfo entry for it, so full-screen apps break there. TERM travels to
+      # the remote in ssh's pty request, so hand ssh a portable value; local
+      # shells keep xterm-ghostty and Ghostty's capabilities.
+      function ssh --description 'ssh with a portable remote TERM'
+        set -lx TERM xterm
+        command ssh $argv
+      end
     '';
     plugins = [
       {
@@ -124,9 +133,9 @@
         truncation_symbol = "…/";
         substitutions = {
           Documents = "󰈙";
-          Downloads = " ";
-          Music = " ";
-          Pictures = " ";
+          Downloads = "󰇚";
+          Music = "󰝚";
+          Pictures = "󰋩";
         };
       };
 

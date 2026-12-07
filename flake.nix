@@ -70,6 +70,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Elgato 4K60 Pro MK.2 / 4K Pro / Cam Link Pro (12ab:0710) driver.
+    sc0710 = {
+      url = "github:Orbsa/sc0710/P010";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     nixpkgs-zsh-fzf-tab.url =
       "github:nixos/nixpkgs/8193e46376fdc6a13e8075ad263b4b5ca2592c03";
 

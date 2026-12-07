@@ -13,6 +13,7 @@
     ../modules/headless.nix
     ../modules/beszel.nix
     ../modules/uxplay.nix
+    inputs.sc0710.nixosModules.default
     #../modules/virtualisation.nix
     #../modules/vfio.nix
   ];
@@ -25,22 +26,48 @@
     lm_sensors
     coolercontrol.coolercontrold
     coolercontrol.coolercontrol-gui
-    # NAPS2: bake in the NixOS sane env — launcher env propagation is
-    # unreliable, and without it the SANE driver finds no devices.
-    (pkgs.writeShellScriptBin "naps2" ''
-      exec ${pkgs.coreutils}/bin/env \
-        SANE_CONFIG_DIR=/etc/sane-config \
-        LD_LIBRARY_PATH=/etc/sane-libs''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH} \
-        ${pkgs.naps2}/bin/naps2 "$@"
-    '')
+    naps2
   ];
 
   # Brother DS-640 document scanner (brscan5; brscan4 truncates pages)
   hardware.sane.enable = true;
   hardware.sane.brscan5.enable = true;
 
-  # Scanner access for this host's user
-  users.users.eric.extraGroups = [ "scanner" "lp" ];
+  # This nixpkgs pin predates the brscan5 fixes that landed with 1.8.1:
+  # `sane.nix` requires `passthru.saneBackendNames` for extra backends, and
+  # brscan5's RUNPATH must include its own bundled LxBs* libraries, since
+  # sane.nix no longer puts `/etc/sane-libs` on LD_LIBRARY_PATH either.
+  nixpkgs.overlays = [
+    (final: prev: {
+      brscan5 = prev.brscan5.overrideAttrs (old: {
+        passthru = (old.passthru or { }) // { saneBackendNames = [ "brother5" ]; };
+        postInstall = (old.postInstall or "") + ''
+          for file in $out/opt/brother/scanner/brscan5/*.so.* \
+                      $out/opt/brother/scanner/brscan5/brscan_[cg]netconfig; do
+            if ! test -L "$file"; then
+              patchelf --add-rpath $out/opt/brother/scanner/brscan5 "$file"
+            fi
+          done
+        '';
+      });
+    })
+  ];
+
+  # Scanner + capture-card access for this host's user
+  users.users.eric.extraGroups = [ "scanner" "lp" "video" ];
+
+  # Elgato 4K60 Pro MK.2 (12ab:0710 / 1cfa:000e). MK.2 needs no ECP5
+  # firmware; the module builds against boot.kernelPackages and loads at boot.
+  hardware.sc0710.enable = true;
+
+  # Keep P010 on the host copy path and do not auto-switch to BGR24/tonemap:
+  #   zero_copy=0   P010 unpacking needs the gather/copy path
+  #   sw_tonemap=0  P010 carries BT.2020/PQ untouched
+  #   hdr_bgr24=0   an app explicitly selects P010 instead
+  #   color_deep=2  auto: request 10-bit when HDMI is HDR
+  boot.extraModprobeConfig = ''
+    options sc0710 sw_tonemap=0 hdr_bgr24=0 zero_copy=0 color_deep=2
+  '';
 
 
   # Persist critical runtime state across ZFS rollback

@@ -12,8 +12,6 @@ in {
     ./mimeapps.nix
   ];
 
-  home.sessionVariables.TERM = "xterm";
-
   home = {
     username = "eric";
     homeDirectory = "/home/eric";
