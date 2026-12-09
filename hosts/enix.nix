@@ -200,7 +200,7 @@
     '';
   };
 
-  home-manager = { users = { "eric" = import ../home; }; };
+  home-manager = { users = { "eric" = import ../home/desktop.nix; }; };
   # ── Beszel Agent ──────────────────────────────────────────────────
   my.beszel = {
     enable = true;

@@ -3,7 +3,7 @@ username:
 
 {
   imports = [
-    ./headless.nix
+    ./base.nix
     # ./aerospace.nix
     ./borders.nix
   ];

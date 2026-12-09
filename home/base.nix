@@ -12,6 +12,11 @@
     nil # Nix LSP
   ];
 
+  home.shellAliases = {
+    "orb.net.enter" = "sudo tailscale set --exit-node=vyos.tail43155b.ts.net";
+    "orb.net.exit" = "sudo tailscale set --exit-node=";
+  };
+
   services.gpg-agent = {
     enable = true;
     defaultCacheTtl = 86400;

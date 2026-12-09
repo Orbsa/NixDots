@@ -16,5 +16,5 @@
     hostId = "acc2573c";
   };
 
-  home-manager = { users = { "eric" = import ../home; }; };
+  home-manager = { users = { "eric" = import ../home/desktop.nix; }; };
 }

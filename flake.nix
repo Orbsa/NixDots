@@ -121,7 +121,7 @@
     in {
       nixosModules.headless = ./modules/headless.nix;
 
-      homeModules.headless = ./home/headless.nix;
+      homeModules.base = ./home/base.nix;
 
       nixosConfigurations.enix = nixpkgs.lib.nixosSystem {
         system = linuxSystem;

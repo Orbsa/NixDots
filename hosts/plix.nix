@@ -157,12 +157,12 @@ in
   ];
 
   # ── Home Manager — neovim/tmux terminal environment (as on enix) ──
-  # home/headless.nix pulls in fish, starship, atuin, neovim and tmux.
+  # home/base.nix pulls in fish, starship, atuin, neovim and tmux.
   home-manager = {
     users.admin = {
-      imports = [ ../home/headless.nix ];
+      imports = [ ../home/base.nix ];
       home.stateVersion = "24.11";
-      # Standalone in-memory ssh-agent. headless.nix defaults to gpg-agent's
+      # Standalone in-memory ssh-agent. base.nix defaults to gpg-agent's
       # ssh emulation, but its pinentry has no controlling TTY on this
       # headless host, so `ssh-add` fails with "agent refused operation".
       services.gpg-agent.enableSshSupport = lib.mkForce false;

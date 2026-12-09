@@ -4,6 +4,7 @@
 {
   imports = [
     ../shared/packages.nix
+    ../modules/tailscale-darwin.nix
     ../darwin
   ];
 
