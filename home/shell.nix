@@ -91,6 +91,7 @@
     settings = {
       format = lib.concatStrings [
         "$username"
+        "$hostname"
         "$directory"
         "$nix_shell"
         "$git_branch"

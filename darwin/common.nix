@@ -2,11 +2,6 @@
   power.sleep.display = 15;
 
   environment = {
-    etc."pam.d/sudo_local".text = ''
-      # Written by nix-darwin - modified to cache sudo credentials for 15 minutes
-      auth       optional       ${pkgs.pam-reattach}/lib/pam/pam_reattach.so
-      auth       sufficient     pam_tid.so
-    '';
     variables = {
       EDITOR = "nvim";
       VISUAL = "nvim";
@@ -40,7 +35,10 @@
     ];
   };
 
-  security.pam.services.sudo_local.touchIdAuth = true;
+  security.pam.services.sudo_local = {
+    touchIdAuth = true;
+    reattach = true;
+  };
 
   system = {
     keyboard = {

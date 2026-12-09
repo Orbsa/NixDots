@@ -4,7 +4,7 @@ username:
 {
   imports = [
     ./headless.nix
-    ./aerospace.nix
+    # ./aerospace.nix
     ./borders.nix
   ];
   home = {
@@ -13,7 +13,7 @@ username:
     stateVersion = "23.11";
     shellAliases = {
       eZ = "nvim -c 'cd ~/nix-config/'";
-      Ze = "sudo nix run nix-darwin -- switch --flake ~/nix-config/";
+      Ze = "sudo nix run nix-darwin -- switch --flake ~/Nix/";
       eV = "nvim -c 'cd ~/.config/nvim/lua/orbsa'";
     };
   };

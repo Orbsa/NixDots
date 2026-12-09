@@ -2,7 +2,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
-    nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-25.11-darwin";
+    nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     nix-colors.url = "github:misterio77/nix-colors";
     nixvim = {
       url = "github:nix-community/nixvim";
@@ -25,7 +25,7 @@
     };
 
     home-manager-darwin = {
-      url = "github:nix-community/home-manager/release-25.11";
+      url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
 
@@ -61,7 +61,7 @@
     };
 
     darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-25.11";
+      url = "github:nix-darwin/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
 
@@ -192,12 +192,12 @@
         ];
       };
 
-      darwinConfigurations."KN72DN4D3W" = inputs.darwin.lib.darwinSystem {
+      darwinConfigurations."Eric-Bells-MacBook-Pro" = inputs.darwin.lib.darwinSystem {
         system = darwinSystem;
         specialArgs = { inherit inputs; };
         modules = [
           inputs.nix-index-database.darwinModules.nix-index
-          ./hosts/KN72DN4D3W.nix
+          ./hosts/work-mac.nix
           ({ pkgs, ... }: {
             nixpkgs.config.allowUnfree = true;
 
@@ -206,24 +206,24 @@
               configurationRevision = self.rev or self.dirtyRev or null;
             };
 
-            users.users."ebell" = {
-              home = "/Users/ebell";
+            users.users."ericbell" = {
+              home = "/Users/ericbell";
               shell = pkgs.fish;
             };
 
             networking = {
-              computerName = "KN72DN4D3W";
-              hostName = "KN72DN4D3W";
-              localHostName = "KN72DN4D3W";
+              computerName = "Eric-Bells-MacBook-Pro";
+              hostName = "Eric-Bells-MacBook-Pro";
+              localHostName = "Eric-Bells-MacBook-Pro";
             };
 
             nix = {
               package = pkgs.nixVersions.stable;
               gc.automatic = false;
               settings = {
-                trusted-users = [ "root" "ebell" ];
+                trusted-users = [ "root" "ericbell" ];
                 extra-platforms = [ "x86_64-linux" "aarch64-linux" ];
-                allowed-users = [ "ebell" ];
+                allowed-users = [ "ericbell" ];
                 experimental-features = [ "nix-command" "flakes" ];
                 warn-dirty = false;
                 auto-optimise-store = false;
@@ -243,7 +243,7 @@
                   import inputs.nixpkgs-zsh-fzf-tab { system = darwinSystem; };
                 pkgs-unstable = pkgs-unstable-darwin;
               };
-              users."ebell" = { ... }: { imports = [ (import ./home/mac.nix "ebell") ]; };
+              users."ericbell" = { ... }: { imports = [ (import ./home/mac.nix "ericbell") ]; };
             };
           }
         ];
