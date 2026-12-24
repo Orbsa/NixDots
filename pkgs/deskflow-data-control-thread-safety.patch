@@ -1,0 +1,97 @@
+diff --git a/src/lib/platform/DataControlClipboard.cpp b/src/lib/platform/DataControlClipboard.cpp
+index 3b3c92c..7953e83 100644
+--- a/src/lib/platform/DataControlClipboard.cpp
++++ b/src/lib/platform/DataControlClipboard.cpp
+@@ -171,6 +171,11 @@ void DataControlClipboard::setSelection(const std::vector<std::string> &mimes, P
+         &DataControlClipboard::onSourceSend, &DataControlClipboard::onSourceCancelled
+     };
+ 
++    // The compositor may have finished the device (onFinished) while this task
++    // was queued; the final drain in run() still executes it.
++    if (!m_device || !m_manager)
++      return;
++
+     if (m_source)
+       ext_data_control_source_v1_destroy(m_source);
+ 
+diff --git a/src/lib/platform/DataControlClipboard.h b/src/lib/platform/DataControlClipboard.h
+index aae7c29..7fd12a5 100644
+--- a/src/lib/platform/DataControlClipboard.h
++++ b/src/lib/platform/DataControlClipboard.h
+@@ -7,6 +7,7 @@
+ 
+ #include <QByteArray>
+ 
++#include <atomic>
+ #include <condition_variable>
+ #include <deque>
+ #include <functional>
+@@ -104,7 +105,7 @@ private:
+   bool m_running = false;
+ 
+   int m_wakeFds[2] = {-1, -1};
+-  bool m_stop = false;
++  std::atomic_bool m_stop = false;
+   std::thread m_thread;
+ };
+ 
+diff --git a/src/lib/platform/PortalInputCapture.cpp b/src/lib/platform/PortalInputCapture.cpp
+index 7ca6b7c..a548ec9 100644
+--- a/src/lib/platform/PortalInputCapture.cpp
++++ b/src/lib/platform/PortalInputCapture.cpp
+@@ -336,15 +336,29 @@ void PortalInputCapture::clipboardChanged()
+   if (!m_dataControl)
+     return;
+ 
++  // Snapshot the cache here, on the thread that owns m_clipboard. The provider
++  // runs on the data-control thread whenever another app pastes; reading
++  // m_clipboard from there would race with the next remote clipboard update.
+   std::vector<std::string> mimes;
++  auto snapshot = std::make_shared<std::map<std::string, QByteArray>>();
++  const auto take = [this](IClipboard::Format format) {
++    return PortalClipboard::encodeFormat(format, QByteArray::fromStdString(m_clipboard->get(format)));
++  };
+   m_clipboard->open(0);
+-  if (m_clipboard->has(IClipboard::Format::Bitmap))
++  if (m_clipboard->has(IClipboard::Format::Bitmap)) {
+     mimes.emplace_back("image/png");
+-  if (m_clipboard->has(IClipboard::Format::HTML))
++    (*snapshot)["image/png"] = take(IClipboard::Format::Bitmap);
++  }
++  if (m_clipboard->has(IClipboard::Format::HTML)) {
+     mimes.emplace_back("text/html");
++    (*snapshot)["text/html"] = take(IClipboard::Format::HTML);
++  }
+   if (m_clipboard->has(IClipboard::Format::Text)) {
+-    for (const char *mime : {"text/plain;charset=utf-8", "text/plain", "UTF8_STRING", "STRING", "TEXT"})
++    const auto text = take(IClipboard::Format::Text);
++    for (const char *mime : {"text/plain;charset=utf-8", "text/plain", "UTF8_STRING", "STRING", "TEXT"}) {
+       mimes.emplace_back(mime);
++      (*snapshot)[mime] = text;
++    }
+   }
+   m_clipboard->close();
+ 
+@@ -354,19 +368,9 @@ void PortalInputCapture::clipboardChanged()
+   }
+ 
+   LOG_DEBUG("offering clipboard via data-control, mimes: %zu", mimes.size());
+-  m_dataControl->setSelection(mimes, [this](const std::string &mime) {
+-    IClipboard::Format format = IClipboard::Format::Text;
+-    if (mime == "image/png")
+-      format = IClipboard::Format::Bitmap;
+-    else if (mime == "text/html")
+-      format = IClipboard::Format::HTML;
+-
+-    m_clipboard->open(0);
+-    QByteArray raw;
+-    if (m_clipboard->has(format))
+-      raw = QByteArray::fromStdString(m_clipboard->get(format));
+-    m_clipboard->close();
+-    return PortalClipboard::encodeFormat(format, raw);
++  m_dataControl->setSelection(mimes, [snapshot](const std::string &mime) {
++    const auto it = snapshot->find(mime);
++    return it != snapshot->end() ? it->second : QByteArray();
+   });
+ #endif
+ }

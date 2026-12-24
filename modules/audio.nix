@@ -138,6 +138,7 @@ in {
     qjackctl
     crosspipe
     reaper
+    (pkgs.callPackage ../pkgs/reaper-mcp-server.nix { })
     jack2
     jack-example-tools
     libjack2

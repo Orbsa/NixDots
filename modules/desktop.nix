@@ -70,6 +70,7 @@
     inputs.zen-browser.packages."${pkgs.stdenv.hostPlatform.system}".twilight
     keepassxc
     bitwarden-cli
+    rbw
     libnotify
     papirus-folders
     pipewire.jack
@@ -84,7 +85,9 @@
     #lxqt.pcmanfm-qt
     pcmanfm
     thunderbird
-    discord
+    fluxer-bin
+    fluxer-canary-bin
+    discord-canary
     vscode
     wl-clipboard
     wofi

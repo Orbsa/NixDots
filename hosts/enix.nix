@@ -21,7 +21,14 @@
   # Hardware-specific packages for this host
   environment.systemPackages = with pkgs; [
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.omp
-    (import ../pkgs/jagex-launcher.nix { inherit pkgs lib; inherit (pkgs) fetchurl appimageTools; })
+    (import ../pkgs/jagex-launcher.nix {
+      inherit pkgs lib;
+      inherit (pkgs) fetchurl appimageTools;
+    })
+    (import ../pkgs/exiled-exchange-2.nix {
+      inherit pkgs lib;
+      inherit (pkgs) fetchurl appimageTools;
+    })
     android-tools
     lm_sensors
     coolercontrol.coolercontrold
@@ -40,7 +47,9 @@
   nixpkgs.overlays = [
     (final: prev: {
       brscan5 = prev.brscan5.overrideAttrs (old: {
-        passthru = (old.passthru or { }) // { saneBackendNames = [ "brother5" ]; };
+        passthru = (old.passthru or { }) // {
+          saneBackendNames = [ "brother5" ];
+        };
         postInstall = (old.postInstall or "") + ''
           for file in $out/opt/brother/scanner/brscan5/*.so.* \
                       $out/opt/brother/scanner/brscan5/brscan_[cg]netconfig; do
@@ -50,6 +59,11 @@
           done
         '';
       });
+    })
+    (final: prev: {
+      deskflow = (import ../pkgs/deskflow-hyprland-clipboard.nix {
+        inherit (final) fetchFromGitHub libportal wayland-scanner;
+      }) prev.deskflow;
     })
   ];
 
@@ -68,7 +82,6 @@
   boot.extraModprobeConfig = ''
     options sc0710 sw_tonemap=0 hdr_bgr24=0 zero_copy=0 color_deep=2
   '';
-
 
   # Persist critical runtime state across ZFS rollback
   systemd.tmpfiles.rules = [
@@ -156,7 +169,8 @@
   age.secrets.eric-password-hash = {
     file = ../secrets/eric-password-hash.age;
   };
-  users.users.eric.hashedPasswordFile = config.age.secrets.eric-password-hash.path;
+  users.users.eric.hashedPasswordFile =
+    config.age.secrets.eric-password-hash.path;
 
   # Generate persistent SSH host keys on first boot so agenix can
   # decrypt secrets after ZFS rollback.
@@ -205,7 +219,8 @@
   my.beszel = {
     enable = true;
     enableGpu = true;
-    key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA2l2VPJakeA9vf5Ljsab0iPAOJbSR7w3Ji4qYvllB+1";
+    key =
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA2l2VPJakeA9vf5Ljsab0iPAOJbSR7w3Ji4qYvllB+1";
   };
 
   # Audio-only AirPlay receiver (macOS/iOS → this host's PipeWire "airplay" sink).
@@ -214,7 +229,10 @@
     enable = true;
     instances = [
       { name = "enix AirPlay"; }
-      { name = "enix AirPlay 2"; mac = "02:41:08:00:00:02"; }
+      {
+        name = "enix AirPlay 2";
+        mac = "02:41:08:00:00:02";
+      }
     ];
   };
 }

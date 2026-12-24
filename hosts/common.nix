@@ -58,20 +58,24 @@
       vimPlugins = prev.vimPlugins.extend (_: vprev: {
         neotest = vprev.neotest.overrideAttrs (_: { doCheck = false; });
       });
-      # Discord 1.0.171 removed the legacy module-loading fallback. When the
-      # native updater cannot initialise (the Nix install path has no
-      # app-X.Y.Z directory), startup only registers module roots listed in
-      # build_info.json, so without these fields it dies with
+      # Discord 1.0.171 / canary 1.0.2516 removed the legacy module-loading
+      # fallback. When the native updater cannot initialise (the Nix install
+      # path has no app-X.Y.Z directory), startup only registers module roots
+      # listed in build_info.json, so without these fields it dies with
       # "Cannot find module 'discord_desktop_core'". Fixed upstream by
       # 6199c76f81d2 (2026-12-02), which is newer than this nixpkgs pin.
-      discord = prev.discord.override {
-        unwrappedDiscord = prev.discord.passthru.unwrappedDiscord.overrideAttrs (old: {
+      # Only override discord-canary: overriding `discord` here would feed
+      # into nixpkgs' discord-canary definition through the overlay fixpoint.
+      discord-canary = prev.discord-canary.override {
+        unwrappedDiscord = prev.discord-canary.passthru.unwrappedDiscord.overrideAttrs (old: {
           nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ prev.jq ];
           postInstall = (old.postInstall or "") + ''
-            jq --arg root "$out/opt/Discord/modules" \
-              '. + { disableUpdater: true, localModulesRoot: $root }' \
-              "$out/opt/Discord/resources/build_info.json" > build_info.json
-            install -m444 build_info.json "$out/opt/Discord/resources/build_info.json"
+            for app in $out/opt/*/; do
+              jq --arg root "''${app}modules" \
+                '. + { disableUpdater: true, localModulesRoot: $root }' \
+                "$app/resources/build_info.json" > build_info.json
+              install -m444 build_info.json "$app/resources/build_info.json"
+            done
           '';
         });
       };

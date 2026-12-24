@@ -52,7 +52,7 @@ in {
       "application/x-remmina" = [ "org.remmina.Remmina.desktop" ];
 
       # Discord
-      "x-scheme-handler/discord" = [ "vesktop.desktop" ];
+      "x-scheme-handler/discord" = [ "discord-canary.desktop" ];
       "x-scheme-handler/discord-409416265891971072" = [ "discord-409416265891971072.desktop" ];
       "x-scheme-handler/discord-424004941485572097" = [ "discord-424004941485572097.desktop" ];
       "x-scheme-handler/discord-396515353498484736" = [ "discord-396515353498484736.desktop" ];
