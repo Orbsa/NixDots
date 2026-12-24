@@ -41,7 +41,7 @@ let
     version = "nightly";
     src = pkgs.fetchurl {
       url = "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/nightly-builds/OrcaSlicer_Linux_AppImage_Ubuntu2404_nightly.AppImage";
-      hash = "sha256-i3Foqg6EXRtTUGo1PXlw4rDitRbWwgC7IUW9vkZDJ0A=";
+      hash = "sha256-g66qp/qEe9cLLfSZvdbsIPflqOgw/qUp5xGVrOBhfpI=";
     };
     # The AppImage does not bundle WebKitGTK 4.1 / libsoup 3 (it expects the host
     # to provide them) and neither is reachable otherwise: the payload aborts with

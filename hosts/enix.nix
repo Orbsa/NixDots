@@ -65,6 +65,17 @@
         inherit (final) fetchFromGitHub libportal wayland-scanner;
       }) prev.deskflow;
     })
+    (final: prev: {
+      # nixpkgs pins beta5.2, whose download URL upstream removed; current
+      # release is beta5.3.
+      teamspeak6-client = prev.teamspeak6-client.overrideAttrs (_: {
+        version = "6.0.0-beta5.3";
+        src = prev.fetchurl {
+          url = "https://files.teamspeak-services.com/pre_releases/client/6.0.0-beta5.3/teamspeak-client.tar.xz";
+          hash = "sha256-huSjPe8suSKbhvvaNLsRKYVfu76YcM6oIUGZFL83jTU=";
+        };
+      });
+    })
   ];
 
   # Scanner + capture-card access for this host's user
